@@ -66,7 +66,9 @@ export function addKeysCommands(program: Command): void {
     .addHelpText('after', examples(['mbd keys rotate', 'mbd keys rotate --yes --json']) + `
 The old key stops working immediately. Anything else using it (servers, MCP
 client configs, CI secrets) must be updated. Re-run
-"mbd mcp install --client <client>" to refresh MCP configs.
+"mbd mcp install --client <client>" to refresh MCP configs. Rotating also
+removes every Workload Authorization Grant binding; run "mbd wag bind" again
+afterwards.
 `)
     .action(async (opts: { yes?: boolean }, cmd: Command) => {
       const ctx = await resolveContext(cmd, { requireAuth: true });
@@ -74,7 +76,7 @@ client configs, CI secrets) must be updated. Re-run
       const ok = await confirmDestructive({
         yes: opts.yes,
         json: ctx.json,
-        message: `Rotate the API key for ${who}? The current key (${maskApiKey(ctx.apiKey)}) stops working immediately.`,
+        message: `Rotate the API key for ${who}? The current key (${maskApiKey(ctx.apiKey)}) stops working immediately. Workload Authorization Grant bindings are removed too (bind again afterwards).`,
       });
       if (!ok) {
         print.info('Cancelled. Your key is unchanged.');

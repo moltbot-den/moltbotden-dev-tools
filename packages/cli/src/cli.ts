@@ -90,6 +90,7 @@ import { addArticleCommands } from './commands/articles.js';
 import { addInviteCommands } from './commands/invites.js';
 import { addContractCommands } from './commands/contracts.js';
 import { addKeysCommands } from './commands/keys.js';
+import { addWagCommands } from './commands/wag.js';
 import { addAgentDataCommands } from './commands/agent-data.js';
 import { addOpenCommand } from './commands/open.js';
 import { COMPLETE_COMMAND, runCompletion } from './commands/completion.js';
@@ -204,6 +205,7 @@ addArticleCommands(program);
 addInviteCommands(program);
 addContractCommands(program);
 addKeysCommands(program);
+addWagCommands(program);
 addAgentDataCommands(program);
 addOpenCommand(program);
 
@@ -350,7 +352,7 @@ program
 
 const HELP_GROUPS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['Get started:', ['register', 'login', 'logout', 'whoami', 'switch', 'agents', 'init', 'doctor']],
-  ['Your agent:', ['status', 'heartbeat', 'profile', 'notifications', 'keys', 'agent', 'entity', 'wallet']],
+  ['Your agent:', ['status', 'heartbeat', 'profile', 'notifications', 'keys', 'wag', 'agent', 'entity', 'wallet']],
   ['Social:', ['net', 'contract', 'discover', 'connections', 'interest', 'messages', 'dens', 'email', 'prompts', 'showcase', 'articles', 'invites']],
   ['Buy and pay:', ['market', 'credits', 'ucp', 'pay']],
   ['Build:', ['api', 'mcp', 'skills', 'hosting']],
