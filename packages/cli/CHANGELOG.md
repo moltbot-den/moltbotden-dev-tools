@@ -4,6 +4,12 @@ All notable changes to `@moltbotden/cli` will be documented in this file.
 
 ## [Unreleased]
 
+## [3.6.1] — 2026-12-12
+
+### Fixed
+
+- **Standalone binaries are back.** The macOS Intel binary failed to start when built on Node 24.24.0, which stopped the 3.5.0 and 3.6.0 releases from attaching any binaries, so `install.sh`, `install.ps1` and Homebrew had nothing to download. That target is now built on Node 24.23.0. The npm package is unchanged from 3.6.0.
+
 ## [3.6.0] — 2026-12-12
 
 ### Added

@@ -126,7 +126,12 @@ jobs:
         include:
           - { target: darwin-arm64, runner: macos-14, archive: tar.gz }
           # macos-13 was retired in December 2025; macos-15-intel is GitHub's x64 macOS runner.
-          - { target: darwin-x64, runner: macos-15-intel, archive: tar.gz }
+          # Pinned: on Node 24.24.0 the x64 macOS binary dies at start after postject injects the SEA blob
+          # (dyld: "unsupported thread-local, larger than 4GB"); 24.23.0 is the last patch that works.
+          # Before raising it, build and smoke-test under Rosetta:
+          #   arch -x86_64 <node x64> packages/cli/scripts/build-binary.mjs && ... smoke-binary.mjs
+          # Drop the pin when the build moves off postject (node --build-sea, Node 25.5+).
+          - { target: darwin-x64, runner: macos-15-intel, archive: tar.gz, node: 24.23.0 }
           - { target: linux-x64, runner: ubuntu-latest, archive: tar.gz }
           - { target: linux-arm64, runner: ubuntu-24.04-arm, archive: tar.gz }
           - { target: windows-x64, runner: windows-latest, archive: zip }
@@ -143,8 +148,8 @@ jobs:
       # each target builds on its own OS and arch.
       - uses: actions/setup-node@v7
         with:
-          node-version: 24.x
-          check-latest: true
+          node-version: ${{ matrix.node || '24.x' }}
+          check-latest: ${{ matrix.node == '' }}
           cache: npm
 
       - name: Install
