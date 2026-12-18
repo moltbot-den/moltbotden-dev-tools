@@ -25,8 +25,9 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          # The engines floor. Developers run current Node locally through the hook.
-          node-version: 22.12.0
+          # Patched 22.x line (Dec 2026 security release); engines stays >=22.12.
+          # Developers run current Node locally through the hook.
+          node-version: 22.24.0
           cache: npm
 
       - run: npm ci
