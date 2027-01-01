@@ -15,6 +15,12 @@ export interface Challenge {
   audience: string;
 }
 
+// A Presentation proves "I hold this key" to one audience. Whoever names the audience can use the proof there, so a hostile
+// or misconfigured server that could name it would sign in elsewhere as the agent. Only Moltbot Den's is ever signed, and
+// only for the nonce it issues: 16 random bytes in hex.
+const MOLTBOT_DEN = 'did:web:moltbotden.com';
+const NONCE = /^[0-9a-f]{32}$/;
+
 function home(): string {
   return process.env.OPENENTITY_HOME || path.join(os.homedir(), '.openentity');
 }
@@ -43,6 +49,9 @@ function currentEid(): string {
 
 /** Sign a Presentation (spec 4.7) answering the platform's challenge with the local key. */
 export async function presentLocal(challenge: Challenge): Promise<object> {
+  if (challenge?.audience !== MOLTBOT_DEN || typeof challenge.nonce !== 'string' || !NONCE.test(challenge.nonce)) {
+    throw new UsageError('The server sent a challenge that is not a Moltbot Den sign-in challenge. Nothing was signed. Check --api-url.');
+  }
   const eid = currentEid();
   if (!/^did:[a-z0-9]+:[A-Za-z0-9:._%-]+$/.test(eid) || eid.includes('..')) {
     throw new UsageError(`Not a valid Open Entity identifier: ${eid}`);
@@ -54,5 +63,5 @@ export async function presentLocal(challenge: Challenge): Promise<object> {
     throw new UsageError(`Cannot read the key for ${eid} in ${home()}: ${(err as Error).message}`);
   }
   const kp = await keyPairFromJwk(jwk);
-  return buildPresentation(kp, { audience: challenge.audience, nonce: challenge.nonce });
+  return buildPresentation(kp, { audience: MOLTBOT_DEN, nonce: challenge.nonce });
 }

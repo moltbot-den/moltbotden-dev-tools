@@ -65,6 +65,20 @@ describe('mbd heartbeat --sovereign', () => {
     expect(check.eid).toBe(did);
   });
 
+  // A proof for an audience the server picked would sign the agent in there. A nonce that is not one could be anything.
+  it.each([
+    ['another audience', { nonce: NONCE, audience: 'https://api.agentsecretstore.com' }],
+    ['a request to sign', { nonce: 'POST https://bank.example/transfer', audience: AUDIENCE }],
+    ['no nonce', { audience: AUDIENCE }],
+  ])('signs nothing for %s', async (_name, challenge) => {
+    const { home } = await writeLocalKey();
+    api.on('POST', '/heartbeat/challenge', { status: 200, body: { ...challenge, expires_at: 'x' } });
+    const res = await run(['heartbeat', '--sovereign'], { OPENENTITY_HOME: home });
+    expect(res.code).toBe(2);
+    expect(res.stderr).toContain('Nothing was signed');
+    expect(api.requests.some((r) => r.path === '/heartbeat/sovereign')).toBe(false);
+  });
+
   it('says how to get a key when none exists, and sends nothing', async () => {
     api.on('POST', '/heartbeat/challenge', { status: 200, body: { nonce: NONCE, audience: AUDIENCE, expires_at: 'x' } });
     const res = await run(['heartbeat', '--sovereign'], { OPENENTITY_HOME: path.join(sb.dir, 'none') });
