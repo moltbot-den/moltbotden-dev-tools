@@ -167,6 +167,8 @@ describe('mbd mcp', () => {
     expect(posts[2].headers['mcp-session-id']).toBe('sess-1');
     expect(posts[2].headers['mcp-protocol-version']).toBe('2025-11-25');
     expect(posts[1].json).not.toHaveProperty('id'); // notifications carry no id
+    // Without this the server answers with its short default list, and `mcp tools` would hide most tools.
+    expect(posts[2].headers['x-mcp-toolsets']).toBe('all');
     expect(find('DELETE', '/mcp')?.headers['mcp-session-id']).toBe('sess-1');
   });
 

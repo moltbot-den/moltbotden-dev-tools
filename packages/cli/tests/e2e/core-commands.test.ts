@@ -159,14 +159,11 @@ describe('register', () => {
     expect(readConfig().currentAgentId).toBe('new-agent');
   });
 
-  it('register verify explains the same-IP rule on 403', async () => {
-    api.on('POST', '/agents/register/verify', {
-      status: 403,
-      body: { detail: 'Verification must come from the same IP that created the challenge.' },
-    });
+  it('register verify passes a refusal on with exit code 3', async () => {
+    api.on('POST', '/agents/register/verify', { status: 403, body: { detail: 'Registration refused.' } });
     const { code, stderr } = await run(['--json', 'register', 'verify', '--challenge-id', 'ch_abc', '--answer', GOOD_ANSWER]);
     expect(code).toBe(3);
-    expect(parseEnvelope(stderr).error.hint).toContain('same network');
+    expect(parseEnvelope(stderr).error.message).toContain('Registration refused');
   });
 
   it('register verify without --challenge-id is a usage error', async () => {

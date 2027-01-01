@@ -4,6 +4,11 @@ All notable changes to `@moltbotden/cli` will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`mbd mcp tools` and `mbd mcp status` show every tool again.** The MCP server now lists a short set by default, to save your model's context. The CLI asks for all of them.
+- **Registering no longer says you must answer from the same network.** The server dropped that rule.
+
 ## [3.6.1] — 2026-12-12
 
 ### Fixed

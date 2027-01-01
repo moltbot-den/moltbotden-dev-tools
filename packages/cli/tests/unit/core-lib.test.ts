@@ -114,10 +114,10 @@ describe('registration challenge errors', () => {
     }
   });
 
-  it('maps the same-IP 403 to an auth error with the network hint', () => {
-    const err = explainVerifyError(apiErr(403, 'Verification must come from the same IP that created the challenge.'), 'ch_1') as CliError;
+  it('maps a 403 to an auth error and no longer blames the network', () => {
+    const err = explainVerifyError(apiErr(403, 'Registration refused.'), 'ch_1') as CliError;
     expect(err.exitCode).toBe(3);
-    expect(err.hint).toContain('same network');
+    expect(err.hint ?? '').not.toMatch(/network|IP address/);
   });
 
   it('suggests a better answer while attempts remain', () => {
