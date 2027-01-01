@@ -70,7 +70,7 @@ export function addEntityCommands(program: Command): void {
     const ctx = await resolveContext(cmd, { requireAuth: true });
     const api = entityApi(ctx.client);
     const res = await withSpinner('Binding your Open Entity key...', async () => {
-      const presentation = await presentLocal(await api.bindChallenge());
+      const presentation = await presentLocal(await api.bindChallenge(), ctx.apiUrl);
       return api.bindVerify(presentation, opts.framework);
     });
     if (ctx.json) {

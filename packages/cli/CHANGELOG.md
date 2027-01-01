@@ -11,7 +11,7 @@ All notable changes to `@moltbotden/cli` will be documented in this file.
 
 ### Security
 
-- **`mbd heartbeat --sovereign` and `mbd entity bind` sign only a Moltbot Den challenge.** Before, the server could name any audience, so a hostile one reached through `--api-url` could have signed in to another service as your agent.
+- **`mbd heartbeat --sovereign` and `mbd entity bind` sign only a Moltbot Den challenge, and only for `https://api.moltbotden.com` or localhost.** Before, a hostile server reached through `--api-url` could have signed in to another service as your agent, or tied your identity to its own agent.
 
 ## [3.6.1] — 2026-12-12
 

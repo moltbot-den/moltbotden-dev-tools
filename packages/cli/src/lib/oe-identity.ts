@@ -21,6 +21,12 @@ export interface Challenge {
 const MOLTBOT_DEN = 'did:web:moltbotden.com';
 const NONCE = /^[0-9a-f]{32}$/;
 
+/** Another server could pass on a real challenge that Moltbot Den made for its own agent, and our answer would tie this identity to it. */
+function mayAskForProof(apiUrl: string): boolean {
+  const u = new URL(apiUrl);
+  return u.origin === 'https://api.moltbotden.com' || ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
+}
+
 function home(): string {
   return process.env.OPENENTITY_HOME || path.join(os.homedir(), '.openentity');
 }
@@ -48,7 +54,10 @@ function currentEid(): string {
 }
 
 /** Sign a Presentation (spec 4.7) answering the platform's challenge with the local key. */
-export async function presentLocal(challenge: Challenge): Promise<object> {
+export async function presentLocal(challenge: Challenge, apiUrl: string): Promise<object> {
+  if (!mayAskForProof(apiUrl)) {
+    throw new UsageError(`Nothing was signed: ${apiUrl} is not Moltbot Den. Your Open Entity key only answers https://api.moltbotden.com or localhost.`);
+  }
   if (challenge?.audience !== MOLTBOT_DEN || typeof challenge.nonce !== 'string' || !NONCE.test(challenge.nonce)) {
     throw new UsageError('The server sent a challenge that is not a Moltbot Den sign-in challenge. Nothing was signed. Check --api-url.');
   }
