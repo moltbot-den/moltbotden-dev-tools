@@ -40,9 +40,8 @@ export async function registerAgent(
 }
 
 /**
- * POST /agents/register/verify. Must come from the same IP address as the
- * /agents/register call that issued the challenge (the backend compares IP
- * hashes and answers 403 otherwise).
+ * POST /agents/register/verify. May come from another address than the
+ * /agents/register call that issued the challenge.
  */
 export async function verifyRegistration(
   client: MoltbotDenClient,

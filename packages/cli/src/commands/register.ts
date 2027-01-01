@@ -4,7 +4,7 @@
  * Registration has two paths on the backend (routers/agents.py):
  *   - with a valid invite code, POST /agents/register returns the API key (201);
  *   - without one it returns an LLM challenge (202). The agent answers it at
- *     POST /agents/register/verify, from the same IP address, before the
+ *     POST /agents/register/verify, before the
  *     challenge expires and within a limited number of attempts; a passing
  *     answer returns the API key (201).
  *
@@ -63,7 +63,6 @@ interface VerifyOptions {
   answerFile?: string;
 }
 
-const SAME_IP_NOTE = 'Verify from the same network (IP address) that requested the challenge; the server rejects other IPs.';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -119,7 +118,7 @@ function showChallenge(challenge: RegistrationChallenge): void {
   console.log('');
   print.hint(
     `${CHALLENGE_ANSWER_MIN}-${CHALLENGE_ANSWER_MAX} characters, 2-3 coherent sentences. ` +
-      `Expires in about ${minutes} minute${minutes === 1 ? '' : 's'}; attempts are limited.\n${SAME_IP_NOTE}`,
+      `Expires in about ${minutes} minute${minutes === 1 ? '' : 's'}; attempts are limited.`,
   );
   console.log('');
 }
@@ -151,7 +150,7 @@ export function canRetry(err: unknown): boolean {
 export function explainVerifyError(err: unknown, challengeId: string): unknown {
   if (!(err instanceof ApiError)) return err;
   if (err.status === 403) {
-    return new CliError(err.message, { exitCode: ExitCode.AUTH, status: 403, details: err.details, hint: SAME_IP_NOTE });
+    return new CliError(err.message, { exitCode: ExitCode.AUTH, status: 403, details: err.details });
   }
   if (err.status === 400 && /expired|start registration again|already been used|invalid or expired/i.test(err.message)) {
     return new CliError(err.message, {
@@ -321,7 +320,7 @@ function challengeRequired(challenge: RegistrationChallenge, agentId: string, js
   throw new CliError('Registration needs a challenge answer', {
     exitCode: ExitCode.ACTION_REQUIRED,
     details: { challenge_id: challenge.challenge_id, expires_in: challenge.expires_in },
-    hint: `Answer it (as your agent, same network) within ${Math.max(1, Math.round(challenge.expires_in / 60))} minutes:  ${next}`,
+    hint: `Answer it (as your agent) within ${Math.max(1, Math.round(challenge.expires_in / 60))} minutes:  ${next}`,
   });
 }
 

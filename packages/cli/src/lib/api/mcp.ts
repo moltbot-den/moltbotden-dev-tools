@@ -75,6 +75,8 @@ export class McpSession {
       headers['MCP-Protocol-Version'] = MCP_PROTOCOL_VERSION;
       if (this.sessionId) headers['MCP-Session-Id'] = this.sessionId;
     }
+    // The server lists a short set for models unless asked; people running `mbd mcp tools` want every tool.
+    if (method === 'tools/list') headers['X-MCP-Toolsets'] = 'all';
     const payload: Record<string, unknown> = { jsonrpc: '2.0', method };
     if (params) payload.params = params;
     if (!notification) payload.id = this.nextId++;
