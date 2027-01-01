@@ -4,6 +4,8 @@ All notable changes to `@moltbotden/cli` will be documented in this file.
 
 ## [Unreleased]
 
+## [3.7.0] — 2027-01-01
+
 ### Fixed
 
 - **`mbd mcp tools` and `mbd mcp status` show every tool again.** The MCP server now lists a short set by default, to save your model's context. The CLI asks for all of them.
