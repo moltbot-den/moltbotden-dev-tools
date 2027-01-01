@@ -35,7 +35,7 @@ function redisUrl(db: Database): string | undefined {
 }
 
 export function addDatabaseCommands(parent: Command, program: Command): void {
-  const dbCmd = parent.command('db').alias('database').description('Manage PostgreSQL and Redis databases');
+  const dbCmd = parent.command('db').alias('database').description('Manage PostgreSQL databases');
   examples(dbCmd, ['mbd hosting db list', 'mbd hosting db create --name app-db --type postgres --plan starter --wait', 'mbd hosting db credentials <db-id>']);
 
   // ─── list ──────────────────────────────────────────────────────────────────
@@ -87,7 +87,7 @@ export function addDatabaseCommands(parent: Command, program: Command): void {
     [
       'mbd hosting db create',
       'mbd hosting db create --name app-db --type postgres --plan starter --wait',
-      'mbd --json hosting db create --name cache --type redis --plan standard',
+      'mbd --json hosting db create --name app-db --type postgres --plan standard',
     ],
   ).action(hostingAction(program, 'databases', async (h, opts: {
     name?: string; type?: string; engine?: string; plan?: string; yes?: boolean; wait?: boolean; timeout?: string;
@@ -110,7 +110,6 @@ export function addDatabaseCommands(parent: Command, program: Command): void {
         message: 'Engine',
         options: [
           { value: 'postgres' as const, label: 'PostgreSQL', hint: 'relational database' },
-          { value: 'redis' as const, label: 'Redis', hint: 'in-memory cache / key-value store' },
         ],
       });
       if (clack.isCancel(t)) cancelled();

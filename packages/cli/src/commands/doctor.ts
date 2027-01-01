@@ -20,7 +20,7 @@ import { MCP_CLIENTS, MCP_CLIENT_SPECS, isConfigured } from '../lib/mcp-config.j
 import { examples } from '../lib/command-utils.js';
 
 /** Mirrors "engines.node" in package.json (a unit test keeps them in sync). */
-export const MIN_NODE_VERSION = '22.12.0';
+export const MIN_NODE_VERSION = '22.13.0';
 /** Clock drift beyond this breaks OAuth token expiry checks and signed URLs. */
 export const MAX_CLOCK_SKEW_MS = 5 * 60 * 1000;
 
@@ -48,7 +48,7 @@ export function checkNodeVersion(version = process.versions.node): CheckResult {
     title: 'Node.js version',
     status: ok ? 'pass' : 'fail',
     detail: `v${version} (requires >= ${MIN_NODE_VERSION})`,
-    fix: ok ? undefined : 'Install Node.js 22.12 or newer: https://nodejs.org',
+    fix: ok ? undefined : 'Install Node.js 22.13 or newer: https://nodejs.org',
   };
 }
 

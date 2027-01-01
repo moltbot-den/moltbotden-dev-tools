@@ -159,7 +159,7 @@ describe('doctor', () => {
 
   it('fails old Node versions', () => {
     expect(checkNodeVersion('22.11.0').status).toBe('fail');
-    expect(checkNodeVersion('22.12.0').status).toBe('pass');
+    expect(checkNodeVersion('22.13.0').status).toBe('pass');
     expect(checkNodeVersion('24.1.0').status).toBe('pass');
   });
 });
