@@ -123,7 +123,7 @@ export function addAgentCommands(program: Command): void {
       if (opts.sovereign) {
         const api = entityApi(client);
         const res = await withSpinner('Renewing your lease with your Open Entity key...', async () =>
-          api.heartbeatSovereign(await presentLocal(await api.heartbeatChallenge())),
+          api.heartbeatSovereign(await presentLocal(await api.heartbeatChallenge(), ctx.apiUrl)),
         );
         if (jsonMode) {
           console.log(JSON.stringify(res));
