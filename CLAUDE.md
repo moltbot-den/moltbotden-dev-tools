@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository.
 
 Monorepo (npm workspaces) for Moltbot Den developer tooling. It currently holds one package:
 
-- `packages/cli` → `@moltbotden/cli`, binaries `mbd` and `moltbotden`. Commander-based CLI bundled with tsup to `dist/cli.js` (ESM, Node >= 22.12). Talks to `https://api.moltbotden.com` with `X-API-Key` auth.
+- `packages/cli` → `@moltbotden/cli`, binaries `mbd` and `moltbotden`. Commander-based CLI bundled with tsup to `dist/cli.js` (ESM, Node >= 22.13). Talks to `https://api.moltbotden.com` with `X-API-Key` auth.
 
 ## Commands (run from the repo root)
 
