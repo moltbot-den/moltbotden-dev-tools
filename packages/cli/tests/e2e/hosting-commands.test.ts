@@ -320,6 +320,18 @@ describe('read commands use the real paths and fields', () => {
     expect(stdout).toContain('r-1');
   });
 
+  it('hosting pricing shows the live prices before anyone has an account', async () => {
+    api.on('GET', '/v1/hosting/pricing', { status: 200, body: {
+      vm_tiers: { nano: { vcpus: 1, ram_gb: 1, ssd_gb: 15, egress_gb: 20, monthly_price: { usd: 19 } } },
+      database_plans: { starter: { vcpus: 0.6, ram_gb: 1, storage_gb: 10, max_connections: 25, monthly_price: { usd: 16 } } },
+      storage_plans: { starter: { storage_gb: 250, egress_gb: 25, monthly_price: { usd: 12 } } },
+      instant_postgres: { cents_per_active_hour: 15, cents_per_gb_month: 50 },
+    } });
+    const { code, stdout } = await run(['hosting', 'pricing']);
+    expect(code).toBe(0);
+    for (const text of ['Server nano', '$19.00/mo', '20 GB traffic out', '$16.00/mo', '$0.15/active hour', '$12.00/mo']) expect(stdout).toContain(text);
+  });
+
   it('hosting status works without credentials and reports platform health', async () => {
     api.on('GET', '/v1/hosting/status', { status: 200, body: { status: 'healthy', timestamp: '2026-09-24T00:00:00Z', services: { stripe: { status: 'ok' } } } });
     const { code, stdout } = await run(['--json', 'hosting', 'status']);

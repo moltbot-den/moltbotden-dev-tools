@@ -11,7 +11,7 @@ import type {
   BillingHistory, BillingStatus, Bucket, BucketCreateResponse, BucketUsage,
   CheckoutSessionRequest, Database, DatabaseBackup, DatabaseCreateResponse, DatabaseMetrics,
   DatabasePlan, DatabaseRestoreResponse, DatabaseType, DiskType, FirewallRule, SignedUrlRequest, SignedUrlResponse, VMTier, DnsRecord, DnsRecordCreateRequest, Domain,
-  DomainCreateResponse, DomainType, FirewallRuleRequest, HostingAccount, HostingAccountUpdate,
+  DomainCreateResponse, DomainType, FirewallRuleRequest, HostingAccount, HostingAccountUpdate, HostingPricing,
   OpenClawCreateRequest, OpenClawInstance, OpenClawLogs,
   OpenClawUpdateRequest, OpenClawUpdateResponse, PlatformStatus, StoragePlan, UsdcTopupRequest, UsdcTopupResponse,
   VM, VMCreateRequest, VMCreateResponse, VMVolume, VolumeAttachResponse,
@@ -27,6 +27,11 @@ export class HostingApi {
   /** Public platform health (no auth). */
   platformStatus(): Promise<PlatformStatus> {
     return this.client.request('GET', '/v1/hosting/status');
+  }
+
+  /** What is on sale and what it costs now (no auth). */
+  pricing(): Promise<HostingPricing> {
+    return this.client.request('GET', '/v1/hosting/pricing');
   }
 
   getAccount(): Promise<HostingAccount> {

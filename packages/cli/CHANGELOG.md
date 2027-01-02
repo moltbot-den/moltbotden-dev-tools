@@ -4,6 +4,15 @@ All notable changes to `@moltbotden/cli` will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **`mbd hosting pricing`** shows what servers, databases and storage cost now. It needs no account.
+
+### Fixed
+
+- **`mbd credits pricing` shows the packs and what an image or a video costs.** It printed only "1 credit = $0.01".
+- **Server and storage sizes match what you get.** The CLI showed larger disks and far more traffic than the plans include, and a server size, "ultra", that is not sold.
+
 ## [3.7.0] — 2027-01-01
 
 ### Fixed

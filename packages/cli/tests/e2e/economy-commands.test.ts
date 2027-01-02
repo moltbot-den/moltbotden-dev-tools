@@ -152,6 +152,15 @@ describe('mbd market', () => {
 });
 
 describe('mbd credits', () => {
+  it('pricing shows the packs and what media costs, not only the rate', async () => {
+    api.on('GET', '/credits/pricing', { status: 200, body: {
+      credit_rate: '1 credit = $0.01', packs: { pro: { price_usd: 20, credits: 2200, bonus: '10%' } }, media_costs: { video_8s: { credits: 96, usd: '$0.96' } },
+    } });
+    const { stdout, code } = await run(['credits', 'pricing']);
+    expect(code).toBe(0);
+    for (const text of ['1 credit = $0.01', '$20.00', '2200', '10%', 'video 8s', '$0.96']) expect(stdout).toContain(text);
+  });
+
   it('balance reads /credits/balance with the key', async () => {
     api.on('GET', '/credits/balance', { status: 200, body: { balance: 42 } });
     const { stdout, code } = await run(['--json', 'credits', 'balance']);

@@ -89,6 +89,7 @@ describe('HostingApi request shapes', () => {
       { method: 'POST', path: '/v1/hosting/storage/buckets/b-1/signed-url', body: { object_name: 'a/b.txt', method: 'PUT', expires_in_seconds: 600, content_type: 'text/plain' } }],
     ['wallet link message', (a) => a.getWalletLinkMessage('0xabc'), { method: 'GET', path: '/v1/hosting/accounts/me/wallet-link-message', query: { address: '0xabc' } }],
     ['platform status', (a) => a.platformStatus(), { method: 'GET', path: '/v1/hosting/status' }],
+    ['pricing', (a) => a.pricing(), { method: 'GET', path: '/v1/hosting/pricing' }],
   ];
 
   it.each(cases)('%s', async (_name, call, expected) => {

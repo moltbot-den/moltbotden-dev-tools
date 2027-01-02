@@ -45,7 +45,7 @@ export function addHostingCommands(program: Command): void {
     .command('hosting')
     .alias('h')
     .description('Manage hosted infrastructure (VMs, databases, storage, OpenClaw, domains, billing)');
-  examples(hostingCmd, ['mbd hosting status', 'mbd hosting vm create', 'mbd hosting openclaw deploy', 'mbd hosting billing status']);
+  examples(hostingCmd, ['mbd hosting pricing', 'mbd hosting status', 'mbd hosting vm create', 'mbd hosting openclaw deploy', 'mbd hosting billing status']);
 
   addVMCommands(hostingCmd, program);
   addDatabaseCommands(hostingCmd, program);
@@ -53,6 +53,36 @@ export function addHostingCommands(program: Command): void {
   addOpenClawCommands(hostingCmd, program);
   addDomainCommands(hostingCmd, program);
   addBillingCommands(hostingCmd, program);
+
+  // ─── pricing ───────────────────────────────────────────────────────────────
+  examples(
+    hostingCmd.command('pricing').description('What servers, databases and storage cost now (no account needed)'),
+    ['mbd hosting pricing', 'mbd --json hosting pricing'],
+  ).action(async () => {
+    const h = await getHosting(program, false);
+    const p = await withSpinner('Reading prices', () => h.api.pricing());
+    if (h.json) return print.json(p);
+    const month = (x: { monthly_price: { usd: number } }): string => `$${x.monthly_price.usd.toFixed(2)}/mo`;
+    print.table(
+      [{ header: 'WHAT', key: 'what' }, { header: 'PRICE', key: 'price', align: 'right' }, { header: 'WITH', key: 'includes' }],
+      [
+        ...Object.entries(p.vm_tiers).map(([id, t]) => ({
+          what: `Server ${id}`, price: month(t), includes: `${t.vcpus} vCPU, ${t.ram_gb} GB RAM, ${t.ssd_gb} GB disk, ${t.egress_gb} GB traffic out`,
+        })),
+        ...Object.entries(p.database_plans).map(([id, d]) => ({
+          what: `Postgres ${id}`, price: month(d), includes: `${d.vcpus} vCPU, ${d.ram_gb} GB RAM, ${d.storage_gb} GB, ${d.max_connections} connections`,
+        })),
+        {
+          what: 'Instant Postgres', price: `$${(p.instant_postgres.cents_per_active_hour / 100).toFixed(2)}/active hour`,
+          includes: `plus $${(p.instant_postgres.cents_per_gb_month / 100).toFixed(2)} per GB a month; nothing while it sleeps`,
+        },
+        ...Object.entries(p.storage_plans).map(([id, s]) => ({
+          what: `Storage ${id}`, price: month(s), includes: `${s.storage_gb} GB, ${s.egress_gb} GB traffic out`,
+        })),
+      ],
+    );
+    print.hint(TOPUP_HINT);
+  });
 
   // ─── status ────────────────────────────────────────────────────────────────
   examples(

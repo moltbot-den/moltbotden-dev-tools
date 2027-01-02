@@ -14,7 +14,12 @@ import {
 } from '../../src/types/hosting.js';
 
 describe('VM Tier Specs', () => {
-  const tiers: VMTier[] = ['nano', 'micro', 'standard', 'pro', 'power', 'ultra'];
+  const tiers: VMTier[] = ['nano', 'micro', 'standard', 'pro', 'power'];
+
+  it('lists only the sizes on sale, with the traffic they include (it offered "ultra" and terabytes)', () => {
+    expect(Object.keys(VM_TIER_SPECS)).toEqual(tiers);
+    expect(VM_TIER_SPECS.nano).toMatchObject({ ssd_gb: 15, egress_gb: 20 });
+  });
 
   it('should have all tier definitions', () => {
     for (const tier of tiers) {

@@ -173,7 +173,7 @@ export function addVMCommands(parent: Command, program: Command): void {
     console.log('');
     print.keyValue([
       { label: 'Tier',        value: tierLabel(vm.tier) },
-      { label: 'Resources',   value: spec ? `${spec.vcpus} vCPU · ${spec.ram_gb} GB RAM · ${spec.ssd_gb} GB SSD · ${spec.transfer_tb} TB transfer` : undefined },
+      { label: 'Resources',   value: spec ? `${spec.vcpus} vCPU · ${spec.ram_gb} GB RAM · ${spec.ssd_gb} GB SSD · ${spec.egress_gb} GB traffic out a month` : undefined },
       { label: 'Public IP',   value: vm.ip_address ?? chalk.gray('not assigned yet') },
       { label: 'Internal IP', value: vm.internal_ip ?? undefined },
       { label: 'Zone',        value: vm.gcp_zone },

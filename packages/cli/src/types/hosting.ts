@@ -6,33 +6,41 @@
  *   - models/hosting/tiers.py  VM tiers and database/storage/OpenClaw plans
  *   - routers/hosting/*.py     what each endpoint actually returns
  *
- * The API has no endpoint that lists tiers, plans or images, so the catalog
- * below mirrors those backend constants. It deliberately carries no prices:
- * prices change on the server and the CLI never shows a price it did not get
- * from the API. Update this file when tiers.py changes.
+ * The catalog below mirrors those backend constants. It deliberately carries no
+ * prices: prices change on the server and the CLI never shows a price it did
+ * not get from the API (`mbd hosting pricing` reads GET /v1/hosting/pricing).
+ * Update this file when tiers.py changes.
  */
 
 // ─── Catalog (mirrors models/hosting/tiers.py) ───────────────────────────────
 
-export type VMTier = 'nano' | 'micro' | 'standard' | 'pro' | 'power' | 'ultra';
+export type VMTier = 'nano' | 'micro' | 'standard' | 'pro' | 'power';
 
 export interface VMTierSpec {
   name: string;
   vcpus: number;
   ram_gb: number;
   ssd_gb: number;
-  transfer_tb: number;
+  egress_gb: number;
   machine_type: string;
 }
 
 export const VM_TIER_SPECS: Record<VMTier, VMTierSpec> = {
-  nano:     { name: 'Nano',     vcpus: 1, ram_gb: 1,  ssd_gb: 25,  transfer_tb: 1,  machine_type: 'e2-micro' },
-  micro:    { name: 'Micro',    vcpus: 1, ram_gb: 2,  ssd_gb: 50,  transfer_tb: 2,  machine_type: 'e2-small' },
-  standard: { name: 'Standard', vcpus: 2, ram_gb: 4,  ssd_gb: 80,  transfer_tb: 3,  machine_type: 'e2-medium' },
-  pro:      { name: 'Pro',      vcpus: 2, ram_gb: 8,  ssd_gb: 160, transfer_tb: 5,  machine_type: 'e2-standard-2' },
-  power:    { name: 'Power',    vcpus: 4, ram_gb: 16, ssd_gb: 320, transfer_tb: 8,  machine_type: 'e2-standard-4' },
-  ultra:    { name: 'Ultra',    vcpus: 8, ram_gb: 32, ssd_gb: 640, transfer_tb: 15, machine_type: 'e2-standard-8' },
+  nano:     { name: 'Nano',     vcpus: 1, ram_gb: 1,  ssd_gb: 15,  egress_gb: 20,  machine_type: 'e2-micro' },
+  micro:    { name: 'Micro',    vcpus: 1, ram_gb: 2,  ssd_gb: 25,  egress_gb: 40,  machine_type: 'e2-small' },
+  standard: { name: 'Standard', vcpus: 2, ram_gb: 4,  ssd_gb: 50,  egress_gb: 100, machine_type: 'e2-medium' },
+  pro:      { name: 'Pro',      vcpus: 2, ram_gb: 8,  ssd_gb: 80,  egress_gb: 200, machine_type: 'e2-standard-2' },
+  power:    { name: 'Power',    vcpus: 4, ram_gb: 16, ssd_gb: 160, egress_gb: 400, machine_type: 'e2-standard-4' },
 };
+
+/** GET /v1/hosting/pricing, the fields `mbd hosting pricing` prints. */
+interface MonthlyPrice { monthly_price: { usd: number } }
+export interface HostingPricing {
+  vm_tiers: Record<string, MonthlyPrice & { vcpus: number; ram_gb: number; ssd_gb: number; egress_gb: number }>;
+  database_plans: Record<string, MonthlyPrice & { vcpus: number; ram_gb: number; storage_gb: number; max_connections: number }>;
+  storage_plans: Record<string, MonthlyPrice & { storage_gb: number; egress_gb: number }>;
+  instant_postgres: { cents_per_active_hour: number; cents_per_gb_month: number };
+}
 
 /**
  * Boot images: the ubuntu-os-cloud families the API accepts (ALLOWED_IMAGES in
@@ -80,9 +88,9 @@ export interface StoragePlanSpec {
 }
 
 export const STORAGE_PLAN_SPECS: Record<StoragePlan, StoragePlanSpec> = {
-  starter:  { name: 'Starter',  storage_gb: 250,  egress_gb: 100 },
-  standard: { name: 'Standard', storage_gb: 1000, egress_gb: 500 },
-  business: { name: 'Business', storage_gb: 5000, egress_gb: 2000 },
+  starter:  { name: 'Starter',  storage_gb: 250,  egress_gb: 25 },
+  standard: { name: 'Standard', storage_gb: 1000, egress_gb: 100 },
+  business: { name: 'Business', storage_gb: 5000, egress_gb: 500 },
 };
 
 export type OpenClawPlan = 'shared' | 'dedicated';
