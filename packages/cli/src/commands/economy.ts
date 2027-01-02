@@ -272,7 +272,19 @@ export function addEconomyCommands(program: Command): void {
       const ctx = await resolveContext(cmd);
       const res = await economyApi(ctx.client).creditsPricing();
       if (ctx.json) return print.json(res);
+      const { packs = {}, media_costs = {} } = res as {
+        packs?: Record<string, { price_usd: number; credits: number; bonus: string | null }>;
+        media_costs?: Record<string, { credits: number; usd: string }>;
+      };
       showObject('Credit pricing', res);
+      print.table(
+        [{ header: 'PACK', key: 'pack' }, { header: 'PRICE', key: 'price', align: 'right' }, { header: 'CREDITS', key: 'credits', align: 'right' }, { header: 'BONUS', key: 'bonus' }],
+        Object.entries(packs).map(([pack, p]) => ({ pack, price: `$${p.price_usd.toFixed(2)}`, credits: p.credits, bonus: p.bonus ?? '' })),
+      );
+      print.table(
+        [{ header: 'MEDIA', key: 'media' }, { header: 'CREDITS', key: 'credits', align: 'right' }, { header: 'USD', key: 'usd', align: 'right' }],
+        Object.entries(media_costs).map(([media, c]) => ({ media: media.replaceAll('_', ' '), credits: c.credits, usd: c.usd })),
+      );
     });
 
   credits
